@@ -1,0 +1,49 @@
+import mongoose from 'mongoose';
+
+const bookSchema = new mongoose.Schema({
+  title: {
+    type: String,
+    required: [true, 'Title is required'],
+    trim: true,
+  },
+  author: {
+    type: String,
+    required: [true, 'Author is required'],
+    trim: true,
+  },
+  pages: {
+    type: Number,
+    required: [true, 'Number of pages is required'],
+    min: [1, 'Pages must be at least 1'],
+  },
+  genre: {
+    type: String,
+    required: [true, 'Genre is required'],
+    enum: {
+      values: ['Fiction', 'Non-Fiction', 'Sci-Fi', 'Fantasy', 'Mystery', 'Romance', 'Biography', 'History', 'Other'],
+      message: 'Genre must be one of: Fiction, Non-Fiction, Sci-Fi, Fantasy, Mystery, Romance, Biography, History, Other',
+    },
+  },
+  isRead: {
+    type: Boolean,
+    default: false,
+  },
+  rating: {
+    type: Number,
+    min: [1, 'Rating must be at least 1'],
+    max: [5, 'Rating must be at most 5'],
+    validate: {
+      validator: function(v) {
+        // 'this' refers to the document being saved
+        return !this.isRead ? v === undefined : true;
+      },
+      message: 'You cannot rate a book until you have read it!',
+    },
+  },
+}, {
+  timestamps: true, // Adds createdAt and updatedAt
+});
+
+const Book = mongoose.model('Book', bookSchema);
+
+export default Book;
